@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sid's Budget</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main class="container">
+    <!-- Header -->
+    <header class="header">
+      <div>
+        <h1 class="header-title">Budget</h1>
+        <p class="header-sub" id="header-sub">Loading...</p>
+      </div>
+      <div class="header-actions">
+        <select id="month-select" class="select"></select>
+        <button class="btn btn-sm" onclick="toggleTheme()">Theme</button>
+      </div>
+    </header>
+
+    <!-- Tabs -->
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-tab="dashboard">Dashboard</button>
+      <button class="tab" data-tab="transactions">Transactions</button>
+      <button class="tab" data-tab="hobbies">Hobbies</button>
+      <button class="tab" data-tab="household">Household</button>
+      <button class="tab" data-tab="assistance">Assistance</button>
+      <button class="tab" data-tab="upload">Upload</button>
+    </nav>
+
+    <!-- Tab Content -->
+    <div id="tab-content">
+      <!-- Dashboard -->
+      <section id="panel-dashboard" class="panel active">
+        <div class="card-grid-4">
+          <div class="card stat-card">
+            <p class="stat-label">Income</p>
+            <p class="stat-value accent" id="stat-income">$0</p>
+            <p class="stat-sub" id="stat-income-sub"></p>
+          </div>
+          <div class="card stat-card">
+            <p class="stat-label">Expenses</p>
+            <p class="stat-value" id="stat-expenses">$0</p>
+            <p class="stat-sub" id="stat-expenses-sub"></p>
+          </div>
+          <div class="card stat-card">
+            <p class="stat-label">Net</p>
+            <p class="stat-value" id="stat-net">$0</p>
+            <p class="stat-sub" id="stat-net-sub"></p>
+          </div>
+          <div class="card stat-card">
+            <p class="stat-label">Transactions</p>
+            <p class="stat-value" id="stat-txn-count">0</p>
+            <p class="stat-sub" id="stat-txn-sub"></p>
+          </div>
+        </div>
+
+        <!-- Monthly trend -->
+        <div class="card">
+          <h3 class="card-title">Monthly Trend</h3>
+          <div id="monthly-chart" class="chart-area"></div>
+        </div>
+
+        <!-- Category breakdown -->
+        <div class="card">
+          <h3 class="card-title">Spending by Category</h3>
+          <div id="category-bars"></div>
+        </div>
+      </section>
+
+      <!-- Transactions -->
+      <section id="panel-transactions" class="panel">
+        <div class="toolbar">
+          <input type="text" id="txn-search" class="input" placeholder="Search transactions...">
+          <select id="txn-category-filter" class="select">
+            <option value="">All Categories</option>
+          </select>
+          <select id="txn-person-filter" class="select">
+            <option value="">All People</option>
+            <option value="sid">Sid</option>
+            <option value="mom">Mom</option>
+            <option value="allyna">Allyna</option>
+            <option value="dad">Dad</option>
+            <option value="friends">Friends</option>
+          </select>
+          <select id="txn-source-filter" class="select">
+            <option value="">All Sources</option>
+            <option value="chase_cc">Chase CC</option>
+            <option value="chase_checking">Chase Checking</option>
+            <option value="discover_cc">Discover CC</option>
+          </select>
+        </div>
+        <div class="card table-card">
+          <table class="table" id="txn-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Description</th>
+                <th>Category</th>
+                <th>People</th>
+                <th class="text-right">Amount</th>
+                <th>Source</th>
+              </tr>
+            </thead>
+            <tbody id="txn-body"></tbody>
+          </table>
+          <div class="table-footer" id="txn-footer"></div>
+        </div>
+      </section>
+
+      <!-- Hobbies -->
+      <section id="panel-hobbies" class="panel">
+        <div class="card-grid-3" id="hobby-cards"></div>
+        <div class="card">
+          <h3 class="card-title">Hobby Spending Over Time</h3>
+          <div id="hobby-chart" class="chart-area"></div>
+        </div>
+        <div class="card">
+          <h3 class="card-title">Hobby Transactions</h3>
+          <table class="table" id="hobby-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Description</th>
+                <th>Hobby</th>
+                <th class="text-right">Amount</th>
+              </tr>
+            </thead>
+            <tbody id="hobby-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Household -->
+      <section id="panel-household" class="panel">
+        <div class="card">
+          <h3 class="card-title">Household Contribution Summary</h3>
+          <p class="card-sub">Tracks what you're contributing to mom/house expenses. Target: $2-3k/mo when formalized.</p>
+          <div id="household-summary"></div>
+        </div>
+        <div class="card">
+          <h3 class="card-title">Monthly Household Spend</h3>
+          <div id="household-chart" class="chart-area"></div>
+        </div>
+      </section>
+
+      <!-- Assistance Programs -->
+      <section id="panel-assistance" class="panel">
+        <div class="card">
+          <div class="card-header-row">
+            <div>
+              <h3 class="card-title">Assistance & Owed Money Tracker</h3>
+              <p class="card-sub">Track stipends, reimbursements, and things owed to you.</p>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="showAddAssistance()">+ Add Item</button>
+          </div>
+          <div id="assistance-list"></div>
+        </div>
+
+        <!-- Add/Edit Modal -->
+        <div id="assistance-modal" class="modal hidden">
+          <div class="modal-content card">
+            <h3 class="card-title" id="assistance-modal-title">Add Item</h3>
+            <form id="assistance-form" class="form-stack">
+              <input type="hidden" id="assist-id">
+              <label class="form-label">Name
+                <input type="text" id="assist-name" class="input" required>
+              </label>
+              <label class="form-label">Description
+                <input type="text" id="assist-desc" class="input">
+              </label>
+              <label class="form-label">Amount Owed
+                <input type="number" id="assist-amount" class="input" step="0.01">
+              </label>
+              <label class="form-label">Deadline
+                <input type="date" id="assist-deadline" class="input">
+              </label>
+              <label class="form-label">Status
+                <select id="assist-status" class="select">
+                  <option value="pending">Pending</option>
+                  <option value="in_progress">In Progress</option>
+                  <option value="received">Received</option>
+                  <option value="cancelled">Cancelled</option>
+                </select>
+              </label>
+              <label class="form-label">Notes
+                <textarea id="assist-notes" class="input" rows="2"></textarea>
+              </label>
+              <div class="form-actions">
+                <button type="button" class="btn btn-sm" onclick="closeAssistanceModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary btn-sm">Save</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- Upload -->
+      <section id="panel-upload" class="panel">
+        <!-- Plaid stub -->
+        <div class="card">
+          <div class="card-header-row">
+            <div>
+              <h3 class="card-title">Connect Bank Account</h3>
+              <p class="card-sub">Link your bank to automatically import transactions via Plaid</p>
+            </div>
+          </div>
+          <button class="btn btn-sm" disabled>Connect with Plaid (Coming Soon)</button>
+          <p class="text-muted text-xs" style="margin-top:8px">Will support Chase, Discover, and more via Plaid API.</p>
+        </div>
+
+        <!-- CSV Upload -->
+        <div class="card">
+          <h3 class="card-title">Upload CSV Statements</h3>
+          <p class="card-sub">Supports Chase CC, Chase Checking, and Discover exports. Auto-detects format and deduplicates.</p>
+          <div class="upload-zone" id="upload-zone">
+            <div class="upload-icon">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+            </div>
+            <p class="upload-text">Drop CSV bank statements here</p>
+            <p class="upload-sub">Or click to browse</p>
+            <input type="file" id="file-input" accept=".csv" multiple hidden>
+            <button class="btn btn-primary btn-sm" onclick="document.getElementById('file-input').click()">Browse Files</button>
+          </div>
+          <div id="upload-result" class="hidden" style="margin-top:12px"></div>
+        </div>
+
+        <!-- Re-classify -->
+        <div class="card">
+          <h3 class="card-title">Re-apply Classifications</h3>
+          <p class="card-sub">If classified_transactions.json has been updated, re-apply categories/tags.</p>
+          <button class="btn btn-sm" onclick="reclassify()">Re-classify</button>
+          <div id="classify-result" style="margin-top:8px"></div>
+        </div>
+
+        <!-- Upload history -->
+        <div class="card">
+          <h3 class="card-title">Upload History</h3>
+          <div id="upload-history"></div>
+        </div>
+      </section>
+    </div>
+
+    <footer class="footer">Everything is okay. You're doing great.</footer>
+  </main>
+
+  <!-- Sticky Notes -->
+  <div id="sticky-layer" class="sticky-layer"></div>
+  <button class="sticky-add-btn" onclick="addStickyNote()" title="New sticky note">+ Note</button>
+  <button class="sticky-toggle-btn" id="sticky-toggle" onclick="toggleStickies()" title="Toggle sticky notes">&#9632;</button>
+
+  <!-- Edit Transaction Modal -->
+  <div id="txn-modal" class="modal hidden">
+    <div class="modal-content card">
+      <h3 class="card-title">Edit Transaction</h3>
+      <form id="txn-edit-form" class="form-stack">
+        <input type="hidden" id="edit-txn-id">
+        <label class="form-label">Category
+          <input type="text" id="edit-txn-category" class="input">
+        </label>
+        <label class="form-label">People (comma-separated)
+          <input type="text" id="edit-txn-people" class="input" placeholder="sid, mom">
+        </label>
+        <label class="form-label">Hobby
+          <input type="text" id="edit-txn-hobby" class="input" placeholder="gym, running, yoga...">
+        </label>
+        <label class="form-label">Notes
+          <textarea id="edit-txn-notes" class="input" rows="2"></textarea>
+        </label>
+        <div class="form-actions">
+          <button type="button" class="btn btn-sm" onclick="closeTxnModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

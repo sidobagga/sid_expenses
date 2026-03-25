@@ -1,0 +1,6 @@
+data/budget.db
+chunks/
+__pycache__/
+*.pyc
+.env
+exports/
